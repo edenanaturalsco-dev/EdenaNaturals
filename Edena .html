@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edena Naturals</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background-color: #fffaf0; color: #333; }
+    header { background-color: #f4e1d2; padding: 20px; text-align: center; }
+    nav a { margin: 0 15px; text-decoration: none; color: #333; font-weight: bold; }
+    .hero { background: url('https://source.unsplash.com/1600x600/?spa,nature') no-repeat center center; background-size: cover; height: 400px; display: flex; justify-content: center; align-items: center; color: white; font-size: 2em; font-weight: bold; text-shadow: 2px 2px 4px #000; }
+    .section { padding: 40px 20px; text-align: center; }
+    .products { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+    .product-card { background-color: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 20px; width: 250px; }
+    button { background-color: #f4e1d2; border: none; padding: 10px 20px; cursor: pointer; font-weight: bold; border-radius: 5px; }
+    button:hover { background-color: #e8cfc0; }
+    footer { background-color: #f4e1d2; text-align: center; padding: 20px; margin-top: 40px; }
+    form input, form textarea { width: 80%; padding: 10px; margin-bottom: 10px; border-radius: 5px; border: 1px solid #ccc; }
+    .cart { position: fixed; right: 20px; top: 20px; background-color: #f4e1d2; padding: 10px; border-radius: 8px; width: 220px; }
+    .cart-items { list-style: none; padding: 0; margin: 0; max-height: 200px; overflow-y: auto; }
+    .cart-items li { margin-bottom: 5px; }
+  </style>
+  <script src="https://www.paypal.com/sdk/js?client-id=YOUR_PAYPAL_CLIENT_ID&currency=USD"></script>
+</head>
+<body>
+
+<header>
+  <h1>Edena Naturals</h1>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#shop">Shop</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  Natural Body Scrubs & Soaps Crafted with Love
+</section>
+
+<section class="section" id="about">
+  <h2>About Edena Naturals</h2>
+  <p>We create handmade body scrubs and soaps using only natural ingredients to nourish your skin and soul.</p>
+</section>
+
+<section class="section" id="shop">
+  <h2>Our Products</h2>
+  <div class="products">
+    <div class="product-card">
+      <h3>Lavender Scrub</h3>
+      <p>$12</p>
+      <button onclick="addToCart('Lavender Scrub', 12)">Add to Cart</button>
+    </div>
+    <div class="product-card">
+      <h3>Rose Soap</h3>
+      <p>$8</p>
+      <button onclick="addToCart('Rose Soap', 8)">Add to Cart</button>
+    </div>
+    <div class="product-card">
+      <h3>Coconut Scrub</h3>
+      <p>$14</p>
+      <button onclick="addToCart('Coconut Scrub', 14)">Add to Cart</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <h2>Contact Us</h2>
+  <form onsubmit="alert('Message sent!'); return false;">
+    <input type="text" placeholder="Name" required><br>
+    <input type="email" placeholder="Email" required><br>
+    <textarea placeholder="Message" required></textarea><br>
+    <button type="submit">Send</button>
+  </form>
+</section>
+
+<div class="cart">
+  <h3>Cart</h3>
+  <ul class="cart-items" id="cart-items"></ul>
+  <p>Total: $<span id="cart-total">0</span></p>
+  <div id="paypal-button-container"></div>
+</div>
+
+<script>
+let cart = [];
+
+function addToCart(name, price) {
+  cart.push({ name, price });
+  updateCart();
+}
+
+function updateCart() {
+  const cartItems = document.getElementById('cart-items');
+  const cartTotal = document.getElementById('cart-total');
+  cartItems.innerHTML = '';
+  let total = 0;
+  cart.forEach(item => {
+    const li = document.createElement('li');
+    li.textContent = `${item.name} - $${item.price}`;
+    cartItems.appendChild(li);
+    total += item.price;
+  });
+  cartTotal.textContent = total.toFixed(2);
+  renderPayPalButton(total);
+}
+
+function renderPayPalButton(total) {
+  if(cart.length === 0) {
+    document.getElementById('paypal-button-container').innerHTML = '';
+    return;
+  }
+
+  paypal.Buttons({
+    style: { color: 'gold', shape: 'rect', label: 'pay' },
+    createOrder: function(data, actions) {
+      return actions.order.create({
+        purchase_units: [{ description: 'Edena Naturals Products', amount: { value: total.toFixed(2) } }]
+      });
+    },
+    onApprove: function(data, actions) {
+      return actions.order.capture().then(function(details) {
+        alert(`Thank you for your purchase! Total: $${total.toFixed(2)}`);
+        cart = [];
+        updateCart();
+      });
+    }
+  }).render('#paypal-button-container');
+}
+</script>
+
+<footer>
+  &copy; 2025 Edena Naturals | Follow us on Instagram and Facebook
+</footer>
+
+</body>
+</html>
